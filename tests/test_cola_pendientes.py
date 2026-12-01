@@ -36,9 +36,15 @@ class FakeBot:
         return FakeMessage(self._id)
 
 
+ADMIN_ID = 999
+
+
 def _config() -> Config:
     config = Config()
     config.CHANNEL_ID = "canal"
+    # Explícito: en CI no hay .env, así que Config.USER_ID sería None y
+    # `int(None)` rompería los tests del comando de admin.
+    config.USER_ID = str(ADMIN_ID)
     config.ALERT_SEND_INTERVAL_SECONDS = 0
     config.SEND_OFFER_INTERVAL_SECONDS = 0
     config.AI_HOOK_REQUIRED = False
@@ -248,7 +254,7 @@ async def test_comando_stats(tmp_path, monkeypatch):
 
     msg = FakeMessage()
     update = SimpleNamespace(
-        effective_user=SimpleNamespace(id=int(config.USER_ID)),
+        effective_user=SimpleNamespace(id=ADMIN_ID),
         effective_message=msg,
         message=msg,
         callback_query=None,
@@ -278,7 +284,7 @@ async def test_comando_stats_sin_datos(tmp_path, monkeypatch):
 
     msg = FakeMessage()
     update = SimpleNamespace(
-        effective_user=SimpleNamespace(id=int(config.USER_ID)),
+        effective_user=SimpleNamespace(id=ADMIN_ID),
         effective_message=msg,
         message=msg,
         callback_query=None,
